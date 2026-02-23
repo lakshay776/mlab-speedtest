@@ -38,6 +38,9 @@ const SpeedTest = {
       msakUpload: document.getElementById('msakUpload'),
       msakLatency: document.getElementById('msakLatency'),
       msakLoss: document.getElementById('msakLoss'),
+      ndtError: document.getElementById('ndtError'),
+      msakError: document.getElementById('msakError'),
+      errorRow: document.getElementById('errorRow'),
     };
 
     // Bind events
@@ -98,6 +101,9 @@ const SpeedTest = {
     this.measurementComplete = false;
     this.measurementResult = {};
     this.msakResult = {};
+    this.els.ndtError.textContent = '';
+    this.els.msakError.textContent = '';
+    this.els.errorRow.style.display = 'none';
     this.updateUI();
 
     // Scroll to measurement area on mobile
@@ -113,11 +119,35 @@ const SpeedTest = {
 
     // Randomly choose which test to start first
     if (Math.random() < 0.5) {
-      await this.runNdt7(sessionID);
-      await this.runMSAK(sessionID);
+      try {
+        await this.runNdt7(sessionID);
+      } catch (error) {
+        console.log(error);
+        this.els.errorRow.style.display = 'table-row';
+        this.els.ndtError.textContent = "Failed to fetch";
+      }
+      try {
+        await this.runMSAK(sessionID);
+      } catch (error) {
+        console.log(error);
+        this.els.errorRow.style.display = 'table-row';
+        this.els.msakError.textContent = "Failed to fetch";
+      }
     } else {
-      await this.runMSAK(sessionID);
-      await this.runNdt7(sessionID);
+      try {
+        await this.runMSAK(sessionID);
+      } catch (error) {
+        console.log(error);
+        this.els.errorRow.style.display = 'table-row';
+        this.els.msakError.textContent = "Failed to fetch";
+      }
+      try {
+        await this.runNdt7(sessionID);
+      } catch (error) {
+        console.log(error);
+        this.els.errorRow.style.display = 'table-row';
+        this.els.ndtError.textContent = "Failed to fetch";
+      }
     }
 
     this.els.currentPhase.textContent = i18n.t('Complete');
